@@ -4,288 +4,332 @@ import html
 import pandas as pd
 import streamlit as st
 
+
 # ============================================================
 # PAGE CONFIGURATION
 # ============================================================
 
 st.set_page_config(
     page_title="GridSentinel AI",
-    page_icon="⚡",
+    page_icon="G",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+
 # ============================================================
-# THEME AND UI STYLING
+# THEME AND CUSTOM CSS
 # ============================================================
 
 st.markdown("""
 <style>
+    :root {
+        --bg: #0A111D;
+        --panel: #111D2D;
+        --panel2: #17263A;
+        --border: #263B52;
+        --text: #EAF1F8;
+        --muted: #9BAEC2;
+        --teal: #43D6C0;
+        --blue: #58A6FF;
+        --amber: #F2B65D;
+    }
 
-/* Main application */
-.stApp {
-    background-color: #0B1220;
-    color: #E8EEF7;
-}
+    .stApp {
+        background: var(--bg);
+        color: var(--text);
+    }
 
-html, body, [data-testid="stAppViewContainer"] {
-    background-color: #0B1220 !important;
-    color: #E8EEF7 !important;
-}
+    [data-testid="stHeader"] {
+        background: rgba(10,17,29,0.96);
+    }
 
-.block-container {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-}
+    [data-testid="stSidebar"] {
+        background: #0E1928;
+        border-right: 1px solid var(--border);
+    }
 
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background-color: #111C2D !important;
-    border-right: 1px solid #2B3B50;
-}
+    [data-testid="stSidebar"] * {
+        color: var(--text);
+    }
 
-[data-testid="stSidebar"] * {
-    color: #E6EDF7 !important;
-}
+    h1, h2, h3, h4 {
+        color: var(--text) !important;
+        font-weight: 650 !important;
+    }
 
-/* Headings */
-h1, h2, h3, h4, h5 {
-    color: #F4F7FC !important;
-}
+    p, label, li, .stCaption {
+        color: var(--muted);
+    }
 
-/* Normal text */
-p, label, li {
-    color: #C5D0DF;
-}
+    [data-testid="stMetric"] {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        min-height: 112px;
+    }
 
-/* Inputs */
-.stTextInput input,
-.stNumberInput input,
-.stTextArea textarea {
-    background-color: #172438 !important;
-    color: #F4F7FC !important;
-    border: 1px solid #40536C !important;
-    border-radius: 8px !important;
-}
+    [data-testid="stMetricLabel"] {
+        color: var(--muted) !important;
+    }
 
-.stTextInput input::placeholder {
-    color: #91A2B8 !important;
-}
+    [data-testid="stMetricValue"] {
+        color: var(--text) !important;
+    }
 
-/* Select boxes */
-[data-baseweb="select"] > div {
-    background-color: #172438 !important;
-    color: #F4F7FC !important;
-    border-color: #40536C !important;
-}
+    [data-testid="stMetricDelta"] {
+        color: var(--teal) !important;
+    }
 
-[data-baseweb="select"] * {
-    color: #F4F7FC !important;
-}
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div {
+        background: #17263A !important;
+        border-color: #344A63 !important;
+        color: #FFFFFF !important;
+    }
 
-/* Dropdown popovers */
-[data-baseweb="popover"],
-[data-baseweb="menu"],
-[data-baseweb="popover"] > div {
-    background-color: #172438 !important;
-    color: #F4F7FC !important;
-    border: 1px solid #40536C !important;
-}
+    div[data-baseweb="select"] *,
+    div[data-baseweb="input"] input {
+        color: #FFFFFF !important;
+    }
 
-[role="listbox"] {
-    background-color: #172438 !important;
-}
+    div[data-baseweb="popover"] {
+        background: #17263A !important;
+    }
 
-[role="option"] {
-    background-color: #172438 !important;
-    color: #F4F7FC !important;
-}
+    div[data-baseweb="menu"] {
+        background: #17263A !important;
+    }
 
-[role="option"]:hover {
-    background-color: #25445A !important;
-    color: #FFFFFF !important;
-}
+    div[data-baseweb="menu"] * {
+        color: #FFFFFF !important;
+    }
 
-/* Multiselect tags */
-[data-testid="stMultiSelect"] span {
-    color: #F4F7FC !important;
-}
+    [data-testid="stDataFrame"] {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
 
-/* Calendar popups */
-[data-baseweb="calendar"] {
-    background-color: #172438 !important;
-    color: #F4F7FC !important;
-}
+    [data-testid="stExpander"] {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
 
-[data-baseweb="calendar"] * {
-    color: #F4F7FC !important;
-}
+    [data-testid="stTabs"] button {
+        color: var(--muted);
+    }
 
-/* Metrics */
-[data-testid="stMetric"] {
-    background-color: #152236;
-    border: 1px solid #30435B;
-    border-radius: 12px;
-    padding: 17px;
-}
+    [data-testid="stTabs"] button[aria-selected="true"] {
+        color: var(--teal) !important;
+        border-bottom-color: var(--teal) !important;
+    }
 
-[data-testid="stMetricLabel"] {
-    color: #AFC0D4 !important;
-}
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+        max-width: 1500px;
+    }
 
-[data-testid="stMetricValue"] {
-    color: #F4F7FC !important;
-}
+    section[data-testid="stSidebar"] .block-container {
+        padding-top: 1.5rem;
+    }
 
-/* Expander */
-[data-testid="stExpander"] {
-    background-color: #142135 !important;
-    border: 1px solid #344A63 !important;
-    border-radius: 10px;
-}
+    .hero {
+        background: linear-gradient(115deg, #142B40 0%, #123A43 100%);
+        border: 1px solid #285365;
+        border-radius: 18px;
+        padding: 28px 32px;
+        margin-bottom: 25px;
+    }
 
-[data-testid="stExpander"] summary,
-[data-testid="stExpander"] summary p {
-    color: #F1F5FA !important;
-}
+    .hero-tag {
+        color: #70E5D2;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
 
-/* Data table */
-[data-testid="stDataFrame"] {
-    border: 1px solid #34465D;
-    border-radius: 9px;
-}
+    .hero-title {
+        color: #FFFFFF;
+        font-size: 34px;
+        font-weight: 750;
+        letter-spacing: -0.8px;
+        margin: 0;
+    }
 
-/* Buttons */
-.stButton button {
-    background-color: #155B59 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #38B8A6 !important;
-    border-radius: 8px !important;
-}
+    .hero-subtitle {
+        color: #C0D3E2;
+        font-size: 14px;
+        margin-top: 9px;
+    }
 
-.stButton button:hover {
-    background-color: #20766D !important;
-    color: #FFFFFF !important;
-}
+    .section-label {
+        color: #65DCCB;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.5px;
+        margin-bottom: 7px;
+    }
 
-/* Tabs */
-button[data-baseweb="tab"] {
-    color: #B9C7D8 !important;
-}
+    .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 15px;
+    }
 
-button[data-baseweb="tab"][aria-selected="true"] {
-    color: #53DCC5 !important;
-}
+    .info-panel {
+        background: #142135;
+        border: 1px solid #344A63;
+        border-left: 4px solid var(--teal);
+        border-radius: 12px;
+        padding: 17px 20px;
+        margin: 10px 0 18px 0;
+    }
 
-/* Remove default white alert backgrounds */
-[data-testid="stAlert"] {
-    background-color: #172438 !important;
-    color: #F4F7FC !important;
-    border: 1px solid #40536C !important;
-    border-radius: 10px !important;
-}
+    .info-title {
+        color: #FFFFFF;
+        font-weight: 750;
+        font-size: 13px;
+        letter-spacing: 0.7px;
+        margin-bottom: 8px;
+    }
 
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] div,
-[data-testid="stAlert"] span {
-    color: #F4F7FC !important;
-}
+    .info-body {
+        color: #D1DCE8;
+        font-size: 14px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
 
-/* Dividers */
-hr {
-    border-color: #2C4058 !important;
-}
+    .candidate-card {
+        background: linear-gradient(120deg, #14263A, #172E40);
+        border: 1px solid #34536B;
+        border-radius: 15px;
+        padding: 22px;
+        margin: 12px 0 18px 0;
+    }
 
-/* Footer */
-footer {
-    visibility: hidden;
-}
+    .candidate-id {
+        color: #FFFFFF;
+        font-size: 25px;
+        font-weight: 750;
+        margin: 7px 0;
+        overflow-wrap: anywhere;
+    }
 
+    .candidate-meta {
+        color: #B9CADD;
+        font-size: 13px;
+    }
+
+    .nav-caption {
+        color: #68DCCB;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 1.7px;
+        margin-top: 12px;
+        margin-bottom: 8px;
+    }
+
+    .footer {
+        text-align: center;
+        color: #74899F;
+        font-size: 11px;
+        padding: 30px 0 5px 0;
+        border-top: 1px solid #1E3044;
+        margin-top: 35px;
+    }
+
+    div.stButton > button {
+        background: #1C7D78;
+        color: white;
+        border: 1px solid #299D92;
+        border-radius: 9px;
+        font-weight: 650;
+    }
+
+    div.stButton > button:hover {
+        background: #239A8F;
+        color: white;
+        border-color: #43D6C0;
+    }
+
+    hr {
+        border-color: #263B52 !important;
+    }
+
+    #MainMenu {
+        visibility: hidden;
+    }
+
+    footer {
+        visibility: hidden;
+    }
 </style>
 """, unsafe_allow_html=True)
 
 
 # ============================================================
-# REUSABLE CUSTOM DARK MESSAGE BOX
+# REUSABLE DISPLAY FUNCTIONS
 # ============================================================
 
-def dark_message(title, message, accent="#38B8A6"):
+def dark_message(title, message, accent="#43D6C0"):
     safe_title = html.escape(str(title))
     safe_message = html.escape(str(message))
 
     st.markdown(
         f"""
-        <div style="
-            background-color:#172438;
-            color:#F4F7FC;
-            border:1px solid #40536C;
-            border-left:5px solid {accent};
-            border-radius:10px;
-            padding:18px 20px;
-            margin:10px 0 20px 0;
-            font-size:15px;
-            line-height:1.7;
-        ">
-            <div style="
-                color:{accent};
-                font-size:12px;
-                font-weight:700;
-                letter-spacing:1.2px;
-                margin-bottom:8px;
-            ">
-                {safe_title}
-            </div>
-            <div style="color:#F4F7FC;">
-                {safe_message}
-            </div>
+        <div class="info-panel" style="border-left-color:{accent};">
+            <div class="info-title">{safe_title}</div>
+            <div class="info-body">{safe_message}</div>
         </div>
         """,
         unsafe_allow_html=True
     )
 
 
-# ============================================================
-# HEADER
-# ============================================================
+def section_heading(tag, heading, description=None):
+    st.markdown(
+        f'<div class="section-label">{html.escape(tag.upper())}</div>',
+        unsafe_allow_html=True
+    )
+    st.markdown(f"### {heading}")
 
-st.markdown("""
-<div style="
-    background:linear-gradient(110deg,#132A3D,#123B43);
-    padding:28px;
-    border:1px solid #27616A;
-    border-radius:15px;
-    margin-bottom:25px;
-">
-    <div style="
-        color:#53DCC5;
-        font-size:13px;
-        letter-spacing:2px;
-        font-weight:600;
-    ">
-        3REX | PREDICTIVE MAINTENANCE PLATFORM
-    </div>
+    if description:
+        st.caption(description)
 
-    <h1 style="
-        margin:8px 0;
-        color:#FFFFFF !important;
-        font-size:34px;
-    ">
-        ⚡ GridSentinel AI
-    </h1>
 
-    <p style="
-        color:#C5D8E5 !important;
-        margin:0;
-        font-size:15px;
-    ">
-        Intelligent Distribution Asset Maintenance & Risk Prioritisation
-    </p>
-</div>
-""", unsafe_allow_html=True)
+def safe_number(value, default=0):
+    try:
+        number = pd.to_numeric(value, errors="coerce")
+        if pd.isna(number):
+            return default
+        return float(number)
+    except (TypeError, ValueError):
+        return default
+
+
+def safe_count(value):
+    return int(safe_number(value, 0))
+
+
+def safe_bool(series):
+    return (
+        series.astype(str)
+        .str.strip()
+        .str.lower()
+        .isin(["true", "1", "yes"])
+    )
 
 
 # ============================================================
-# LOAD DATA
+# LOAD RESULTS
 # ============================================================
 
 RESULT_FILE = os.path.join(
@@ -298,7 +342,7 @@ if not os.path.exists(RESULT_FILE):
     dark_message(
         "RESULT FILE NOT FOUND",
         "Run the risk engine first: python -m src.risk_engine",
-        "#E6A84A"
+        "#F2B65D"
     )
     st.stop()
 
@@ -316,7 +360,7 @@ if df.empty:
     dark_message(
         "NO DATA AVAILABLE",
         "The risk ranking file contains no candidate records.",
-        "#E6A84A"
+        "#F2B65D"
     )
     st.stop()
 
@@ -327,7 +371,8 @@ if df.empty:
 
 if "risk_score" in df.columns:
     df["risk_score"] = pd.to_numeric(
-        df["risk_score"], errors="coerce"
+        df["risk_score"],
+        errors="coerce"
     ).fillna(0)
 
 if "rank" not in df.columns:
@@ -347,13 +392,99 @@ df["anomaly_status"] = (
     df["anomaly_status"].fillna("NOT AVAILABLE").astype(str)
 )
 
+for col in [
+    "breakdown_count",
+    "corrective_count",
+    "preventive_count",
+    "days_since_maintenance",
+    "total_notifications",
+    "anomaly_score"
+]:
+    if col in df.columns:
+        df[col] = pd.to_numeric(
+            df[col],
+            errors="coerce"
+        ).fillna(0)
+
+total_candidates = len(df)
+
+high_priority = (
+    df["priority_band"].str.upper() == "HIGH"
+).sum()
+
+medium_priority = (
+    df["priority_band"].str.upper() == "MEDIUM"
+).sum()
+
+low_priority = (
+    df["priority_band"].str.upper() == "LOW"
+).sum()
+
+unusual_patterns = (
+    df["anomaly_status"].str.upper() == "UNUSUAL PATTERN"
+).sum()
+
+if "has_historical_match" in df.columns:
+    historical_matches = safe_bool(
+        df["has_historical_match"]
+    ).sum()
+else:
+    historical_matches = 0
+
 
 # ============================================================
-# SIDEBAR
+# SIDEBAR NAVIGATION
 # ============================================================
 
-st.sidebar.markdown("## ⚙️ Control Panel")
-st.sidebar.caption("Filter and inspect maintenance candidates")
+st.sidebar.markdown("""
+<div style="padding:5px 0 15px 0;">
+    <div style="
+        color:#65DCCB;
+        font-size:11px;
+        font-weight:750;
+        letter-spacing:2px;
+    ">3REX TECHNOLOGY</div>
+
+    <div style="
+        color:#FFFFFF;
+        font-size:22px;
+        font-weight:800;
+        margin-top:5px;
+    ">GRIDSENTINEL</div>
+
+    <div style="
+        color:#91A9BF;
+        font-size:11px;
+    ">Intelligent Maintenance Platform</div>
+</div>
+""", unsafe_allow_html=True)
+
+st.sidebar.markdown(
+    '<div class="nav-caption">NAVIGATION</div>',
+    unsafe_allow_html=True
+)
+
+page = st.sidebar.radio(
+    "Workspace",
+    [
+        "Overview",
+        "Candidate Explorer",
+        "Maintenance Planner",
+        "Methodology"
+    ],
+    label_visibility="collapsed"
+)
+
+st.sidebar.divider()
+
+st.sidebar.markdown(
+    '<div class="nav-caption">CONTROL PANEL</div>',
+    unsafe_allow_html=True
+)
+
+st.sidebar.caption(
+    "Use these filters to inspect the candidate records."
+)
 
 priority_options = sorted(
     df["priority_band"].unique().tolist()
@@ -370,14 +501,14 @@ anomaly_options = sorted(
 )
 
 selected_anomalies = st.sidebar.multiselect(
-    "ML Pattern Status",
+    "Pattern Status",
     options=anomaly_options,
     default=anomaly_options
 )
 
 search_id = st.sidebar.text_input(
     "Search Maintenance ID",
-    placeholder="Enter candidate ID"
+    placeholder="Enter an ID..."
 )
 
 filtered = df[
@@ -396,289 +527,535 @@ if search_id.strip() and "dt_maint_id" in filtered.columns:
 
 st.sidebar.divider()
 
-st.sidebar.markdown("### About GridSentinel")
+st.sidebar.markdown(
+    "**Prototype status**"
+)
+
+st.sidebar.markdown(
+    '<span style="color:#43D6C0;">●</span> '
+    '<span style="color:#D1DCE8;">Analysis results loaded</span>',
+    unsafe_allow_html=True
+)
+
 st.sidebar.caption(
-    "Decision-support prototype for maintenance prioritisation. "
-    "Final maintenance decisions require human review."
+    "Human-supervised maintenance decision support. "
+    "Final maintenance decisions require authorised review."
 )
 
 
 # ============================================================
-# KPI METRICS
+# MAIN HEADER
 # ============================================================
 
-total_candidates = len(df)
+st.markdown("""
+<div class="hero">
+    <div class="hero-tag">
+        3REX &nbsp; | &nbsp; ODISHA ENERGY INNOVATION HACKATHON 2027
+    </div>
 
-high_priority = (
-    df["priority_band"].str.upper() == "HIGH"
-).sum()
+    <div class="hero-title">
+        GRIDSENTINEL AI
+    </div>
 
-unusual_patterns = (
-    df["anomaly_status"].str.upper() == "UNUSUAL PATTERN"
-).sum()
-
-if "has_historical_match" in df.columns:
-    historical_matches = (
-        df["has_historical_match"].fillna(False).astype(bool).sum()
-    )
-else:
-    historical_matches = 0
-
-st.markdown("### System Overview")
-
-c1, c2, c3, c4 = st.columns(4)
-
-c1.metric("Total Candidates", f"{total_candidates:,}")
-c2.metric("High Priority", f"{high_priority:,}")
-c3.metric("Unusual Patterns", f"{unusual_patterns:,}")
-c4.metric("Historical Matches", f"{historical_matches:,}")
-
-st.divider()
+    <div class="hero-subtitle">
+        Intelligent Distribution Asset Maintenance
+        &amp; Risk Prioritisation
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ============================================================
-# CHARTS
+# PAGE 1: OVERVIEW
 # ============================================================
 
-left, right = st.columns(2)
+if page == "Overview":
 
-with left:
-    st.markdown("### Maintenance Priority Distribution")
-
-    priority_counts = (
-        df["priority_band"]
-        .value_counts()
-        .reindex(["HIGH", "MEDIUM", "LOW", "REVIEW"])
-        .dropna()
+    section_heading(
+        "Command Centre",
+        "System Overview",
+        "A consolidated view of maintenance candidate priorities "
+        "and detected historical patterns."
     )
 
-    st.bar_chart(priority_counts)
+    c1, c2, c3, c4 = st.columns(4)
 
-with right:
-    st.markdown("### ML Anomaly Pattern Distribution")
-
-    anomaly_counts = df["anomaly_status"].value_counts()
-
-    st.bar_chart(anomaly_counts)
-
-st.divider()
-
-
-# ============================================================
-# CANDIDATE RANKING TABLE
-# ============================================================
-
-st.markdown("### Maintenance Candidate Ranking")
-
-st.caption(
-    f"Showing {len(filtered)} of {total_candidates} candidates"
-)
-
-preferred_columns = [
-    "rank",
-    "dt_maint_id",
-    "risk_score",
-    "priority_band",
-    "anomaly_status",
-    "breakdown_count",
-    "corrective_count",
-    "preventive_count",
-    "days_since_maintenance"
-]
-
-visible_columns = [
-    col for col in preferred_columns if col in filtered.columns
-]
-
-if visible_columns:
-    st.dataframe(
-        filtered[visible_columns],
-        use_container_width=True,
-        hide_index=True
-    )
-else:
-    st.dataframe(
-        filtered,
-        use_container_width=True,
-        hide_index=True
+    c1.metric(
+        "Total Candidates",
+        f"{total_candidates:,}"
     )
 
-
-# ============================================================
-# CANDIDATE INTELLIGENCE PROFILE
-# ============================================================
-
-st.divider()
-st.markdown("### Candidate Intelligence Profile")
-
-if "dt_maint_id" in filtered.columns and not filtered.empty:
-
-    candidate_ids = (
-        filtered["dt_maint_id"].astype(str).tolist()
+    c2.metric(
+        "High Priority",
+        f"{high_priority:,}"
     )
 
-    selected_candidate = st.selectbox(
-        "Select a maintenance candidate",
-        options=candidate_ids
+    c3.metric(
+        "Unusual Patterns",
+        f"{unusual_patterns:,}"
     )
 
-    candidate = filtered[
-        filtered["dt_maint_id"].astype(str)
-        == selected_candidate
-    ].iloc[0]
-
-    st.markdown(
-        f"""
-        <div style="
-            background:#142135;
-            border:1px solid #344A63;
-            border-radius:12px;
-            padding:20px;
-            margin-top:10px;
-        ">
-            <div style="
-                color:#53DCC5;
-                font-size:12px;
-                letter-spacing:1px;
-            ">
-                SELECTED MAINTENANCE ENTITY
-            </div>
-
-            <h2 style="
-                color:#FFFFFF !important;
-                margin:8px 0;
-            ">
-                {html.escape(selected_candidate)}
-            </h2>
-
-            <p style="color:#B9C7D8 !important;">
-                Priority: {html.escape(str(candidate.get("priority_band", "REVIEW")))}
-                &nbsp; | &nbsp;
-                Pattern: {html.escape(str(candidate.get("anomaly_status", "NOT AVAILABLE")))}
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
+    c4.metric(
+        "Historical Matches",
+        f"{historical_matches:,}"
     )
 
-    m1, m2, m3 = st.columns(3)
+    st.divider()
 
-    m1.metric(
-        "Risk Score",
-        f'{candidate.get("risk_score", 0):.2f}'
-    )
+    left, right = st.columns(2)
 
-    m2.metric(
-        "Breakdown Notifications",
-        int(candidate.get("breakdown_count", 0))
-    )
-
-    m3.metric(
-        "Corrective Notifications",
-        int(candidate.get("corrective_count", 0))
-    )
-
-    if "preventive_count" in candidate.index:
-        st.metric(
-            "Preventive Notifications",
-            int(candidate.get("preventive_count", 0))
+    with left:
+        section_heading(
+            "Priority Intelligence",
+            "Maintenance Priority Distribution"
         )
 
-    # --------------------------------------------------------
-    # EXPLANATION BOX - CUSTOM DARK PANEL
-    # --------------------------------------------------------
+        priority_counts = (
+            df["priority_band"]
+            .value_counts()
+            .reindex(["HIGH", "MEDIUM", "LOW", "REVIEW"])
+            .dropna()
+        )
 
-    st.markdown("#### Explanation")
+        st.bar_chart(priority_counts)
 
-    explanation = candidate.get(
-        "priority_explanation",
-        "Review the historical maintenance indicators and anomaly status."
+    with right:
+        section_heading(
+            "Pattern Intelligence",
+            "Anomaly Pattern Distribution"
+        )
+
+        anomaly_counts = df[
+            "anomaly_status"
+        ].value_counts()
+
+        st.bar_chart(anomaly_counts)
+
+    st.divider()
+
+    section_heading(
+        "Priority Snapshot",
+        "Highest-ranked candidates",
+        "The following records are ranked first by the current "
+        "historical maintenance scoring method."
+    )
+
+    overview_columns = [
+        "rank",
+        "dt_maint_id",
+        "risk_score",
+        "priority_band",
+        "anomaly_status"
+    ]
+
+    overview_columns = [
+        col for col in overview_columns
+        if col in df.columns
+    ]
+
+    st.dataframe(
+        df.sort_values("rank")[overview_columns].head(10),
+        use_container_width=True,
+        hide_index=True
     )
 
     dark_message(
-        "ANALYSIS",
-        explanation,
-        "#38B8A6"
-    )
-
-    # --------------------------------------------------------
-    # RECOMMENDED ACTION - CUSTOM DARK PANEL
-    # --------------------------------------------------------
-
-    st.markdown("#### Recommended Action")
-
-    recommendation = candidate.get(
-        "recommendation",
-        "Inspect maintenance history and arrange human review."
-    )
-
-    dark_message(
-        "MAINTENANCE RECOMMENDATION",
-        recommendation,
-        "#E6A84A"
-    )
-
-else:
-    dark_message(
-        "NO CANDIDATE SELECTED",
-        "No candidates match the selected filters. Change the filters to inspect a candidate.",
-        "#E6A84A"
+        "DECISION SUPPORT NOTICE",
+        "Priority bands are relative rankings from historical "
+        "maintenance indicators. They are not calibrated "
+        "probabilities of future equipment failure.",
+        "#43D6C0"
     )
 
 
 # ============================================================
-# METHODOLOGY
+# PAGE 2: CANDIDATE EXPLORER
 # ============================================================
 
-st.divider()
+elif page == "Candidate Explorer":
 
-with st.expander("How GridSentinel AI Works"):
+    section_heading(
+        "Asset Intelligence",
+        "Candidate Explorer",
+        "Inspect maintenance entity records, historical indicators "
+        "and individual ranking explanations."
+    )
 
-    st.markdown("""
-    **1. Historical data processing**
+    st.caption(
+        f"Showing {len(filtered):,} of {total_candidates:,} records"
+    )
 
-    Historical maintenance notifications are loaded and grouped
-    by maintenance entity ID.
+    preferred_columns = [
+        "rank",
+        "dt_maint_id",
+        "risk_score",
+        "priority_band",
+        "anomaly_status",
+        "breakdown_count",
+        "corrective_count",
+        "preventive_count",
+        "days_since_maintenance"
+    ]
 
-    **2. Risk scoring**
+    visible_columns = [
+        col for col in preferred_columns
+        if col in filtered.columns
+    ]
 
-    A transparent heuristic score is calculated using breakdown,
-    corrective and preventive maintenance history.
+    if not filtered.empty:
+        st.dataframe(
+            filtered.sort_values("rank")[visible_columns],
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        dark_message(
+            "NO MATCHING RECORDS",
+            "Change the control panel filters to display candidates.",
+            "#F2B65D"
+        )
 
-    **3. Anomaly detection**
+    st.divider()
 
-    Isolation Forest identifies unusual patterns among the
-    candidate records.
+    section_heading(
+        "Individual Record",
+        "Candidate Intelligence Profile",
+        "Select a record to inspect its maintenance indicators."
+    )
 
-    **4. Priority ranking**
+    if "dt_maint_id" in filtered.columns and not filtered.empty:
 
-    Candidates are ranked and grouped into relative priority bands.
+        candidate_ids = (
+            filtered["dt_maint_id"]
+            .astype(str)
+            .tolist()
+        )
 
-    **5. Maintenance decision support**
+        selected_candidate = st.selectbox(
+            "Select a maintenance candidate",
+            options=candidate_ids
+        )
 
-    The dashboard provides explanations and suggested actions
-    for human review.
-    """)
+        candidate = filtered[
+            filtered["dt_maint_id"].astype(str)
+            == selected_candidate
+        ].iloc[0]
 
-with st.expander("Model Methodology and Important Limitations"):
+        priority = html.escape(
+            str(candidate.get("priority_band", "REVIEW"))
+        )
 
-    st.markdown("""
-    **Risk ranking:** The displayed score is a heuristic based on
-    historical maintenance activity. It is not a calibrated
-    probability of future transformer failure.
+        pattern = html.escape(
+            str(candidate.get("anomaly_status", "NOT AVAILABLE"))
+        )
 
-    **Anomaly detection:** Isolation Forest identifies unusual
-    patterns within the candidate dataset. An anomaly flag does
-    not confirm an actual fault or breakdown.
+        st.markdown(
+            f"""
+            <div class="candidate-card">
+                <div class="section-label">
+                    SELECTED MAINTENANCE ENTITY
+                </div>
+                <div class="candidate-id">
+                    {html.escape(selected_candidate)}
+                </div>
+                <div class="candidate-meta">
+                    Priority: {priority}
+                    &nbsp;&nbsp; | &nbsp;&nbsp;
+                    Pattern: {pattern}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-    **Data limitation:** The supplied maintenance entity IDs are
-    not verified transformer IDs and cannot be reliably joined
-    to the transformer master data.
+        m1, m2, m3 = st.columns(3)
 
-    **Decision support:** GridSentinel AI is a prioritisation
-    prototype. Field inspection and authorised human approval
-    remain necessary before maintenance action.
-    """)
+        m1.metric(
+            "Risk Score",
+            f'{safe_number(candidate.get("risk_score", 0)):.2f}'
+        )
+
+        m2.metric(
+            "Breakdown Notifications",
+            safe_count(candidate.get("breakdown_count", 0))
+        )
+
+        m3.metric(
+            "Corrective Notifications",
+            safe_count(candidate.get("corrective_count", 0))
+        )
+
+        if "preventive_count" in candidate.index:
+            st.metric(
+                "Preventive Notifications",
+                safe_count(candidate.get("preventive_count", 0))
+            )
+
+        st.markdown("#### Analysis Explanation")
+
+        explanation = candidate.get(
+            "priority_explanation",
+            "Review the historical maintenance indicators and "
+            "anomaly status."
+        )
+
+        dark_message(
+            "ANALYSIS",
+            explanation,
+            "#43D6C0"
+        )
+
+        st.markdown("#### Recommended Action")
+
+        recommendation = candidate.get(
+            "recommendation",
+            "Inspect maintenance history and arrange human review."
+        )
+
+        dark_message(
+            "MAINTENANCE RECOMMENDATION",
+            recommendation,
+            "#F2B65D"
+        )
+
+    else:
+        dark_message(
+            "NO CANDIDATE SELECTED",
+            "No candidates match the selected filters. "
+            "Change the filters to inspect a candidate.",
+            "#F2B65D"
+        )
+
+
+# ============================================================
+# PAGE 3: MAINTENANCE PLANNER
+# ============================================================
+
+elif page == "Maintenance Planner":
+
+    section_heading(
+        "Maintenance Operations",
+        "Maintenance Planning Workspace",
+        "Use the relative priority ranking to organise records "
+        "for authorised maintenance review."
+    )
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("High Priority", f"{high_priority:,}")
+    c2.metric("Medium Priority", f"{medium_priority:,}")
+    c3.metric("Low Priority", f"{low_priority:,}")
+
+    st.divider()
+
+    section_heading(
+        "Action Queue",
+        "High-priority maintenance candidates",
+        "These records should be reviewed first under the current "
+        "ranking approach. This is not an automatic work order."
+    )
+
+    if "rank" in df.columns:
+        planner_df = df[
+            df["priority_band"].str.upper() == "HIGH"
+        ].sort_values("rank")
+    else:
+        planner_df = df[
+            df["priority_band"].str.upper() == "HIGH"
+        ]
+
+    planner_columns = [
+        "rank",
+        "dt_maint_id",
+        "risk_score",
+        "anomaly_status",
+        "breakdown_count",
+        "corrective_count",
+        "recommendation"
+    ]
+
+    planner_columns = [
+        col for col in planner_columns
+        if col in planner_df.columns
+    ]
+
+    if not planner_df.empty:
+        st.dataframe(
+            planner_df[planner_columns],
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        dark_message(
+            "NO HIGH-PRIORITY RECORDS",
+            "There are currently no records in the HIGH priority band.",
+            "#43D6C0"
+        )
+
+    st.divider()
+
+    section_heading(
+        "Planning Guidance",
+        "Recommended review workflow"
+    )
+
+    workflow = [
+        (
+            "01",
+            "Review ranking",
+            "Check the relative priority and historical indicators."
+        ),
+        (
+            "02",
+            "Verify records",
+            "Confirm the maintenance entity and available field history."
+        ),
+        (
+            "03",
+            "Schedule inspection",
+            "Arrange an inspection through authorised maintenance staff."
+        ),
+        (
+            "04",
+            "Record outcome",
+            "Document the inspection findings and approved action."
+        )
+    ]
+
+    for number, title, description in workflow:
+        st.markdown(
+            f"""
+            <div class="panel">
+                <div style="
+                    color:#43D6C0;
+                    font-size:12px;
+                    font-weight:800;
+                    letter-spacing:1px;
+                ">{number}</div>
+                <div style="
+                    color:#FFFFFF;
+                    font-size:17px;
+                    font-weight:700;
+                    margin:5px 0;
+                ">{title}</div>
+                <div style="
+                    color:#AFC0D1;
+                    font-size:13px;
+                ">{description}</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    dark_message(
+        "HUMAN APPROVAL REQUIRED",
+        "GridSentinel AI provides decision support only. "
+        "It does not automatically schedule, dispatch or approve "
+        "maintenance work.",
+        "#F2B65D"
+    )
+
+
+# ============================================================
+# PAGE 4: METHODOLOGY
+# ============================================================
+
+elif page == "Methodology":
+
+    section_heading(
+        "Technical Documentation",
+        "Methodology and System Design",
+        "An overview of the current prototype's data processing, "
+        "ranking and anomaly detection approach."
+    )
+
+    with st.expander(
+        "01 | Historical Data Processing",
+        expanded=True
+    ):
+        st.write(
+            "Historical maintenance notifications are loaded "
+            "and grouped by maintenance entity ID. Available "
+            "maintenance indicators are aggregated for analysis."
+        )
+
+    with st.expander("02 | Heuristic Risk Scoring"):
+        st.write(
+            "A transparent heuristic score is calculated using "
+            "breakdown, corrective and preventive maintenance "
+            "history, along with recency."
+        )
+
+    with st.expander("03 | Anomaly Detection"):
+        st.write(
+            "Isolation Forest identifies unusual patterns among "
+            "the candidate records using aggregated historical "
+            "maintenance indicators."
+        )
+
+    with st.expander("04 | Relative Priority Ranking"):
+        st.write(
+            "Candidates are sorted by the heuristic score and "
+            "assigned relative priority bands for review."
+        )
+
+    with st.expander("05 | Maintenance Decision Support"):
+        st.write(
+            "The dashboard displays candidate explanations and "
+            "suggested actions to support human review."
+        )
+
+    st.divider()
+
+    section_heading(
+        "Model Transparency",
+        "Important Limitations"
+    )
+
+    dark_message(
+        "RISK SCORE",
+        "The displayed score is a heuristic based on historical "
+        "maintenance activity. It is not a calibrated probability "
+        "of future transformer failure.",
+        "#43D6C0"
+    )
+
+    dark_message(
+        "ANOMALY DETECTION",
+        "Isolation Forest identifies unusual patterns within "
+        "the candidate dataset. An anomaly flag does not confirm "
+        "an actual fault or breakdown.",
+        "#58A6FF"
+    )
+
+    dark_message(
+        "DATA LIMITATION",
+        "The supplied maintenance entity IDs are not verified "
+        "transformer IDs and cannot be reliably joined to the "
+        "transformer master data.",
+        "#F2B65D"
+    )
+
+    dark_message(
+        "HUMAN SUPERVISION",
+        "GridSentinel AI is a maintenance prioritisation prototype. "
+        "Field inspection and authorised human approval remain "
+        "necessary before maintenance action.",
+        "#E6A0A0"
+    )
+
+    st.divider()
+
+    section_heading(
+        "System Information",
+        "Current Dataset Summary"
+    )
+
+    info1, info2, info3 = st.columns(3)
+
+    info1.metric("Candidate Records", f"{total_candidates:,}")
+    info2.metric("Historical Matches", f"{historical_matches:,}")
+    info3.metric("Unusual Patterns", f"{unusual_patterns:,}")
 
 
 # ============================================================
@@ -686,14 +1063,13 @@ with st.expander("Model Methodology and Important Limitations"):
 # ============================================================
 
 st.markdown("""
-<div style="
-    text-align:center;
-    color:#8093A9;
-    font-size:12px;
-    padding:25px 0 5px 0;
-">
-    GRID SENTINEL AI | 3REX | ODISHA ENERGY INNOVATION HACKATHON 2027
-    <br>
+<div class="footer">
+    <strong style="color:#AFC0D1;">
+        GRIDSENTINEL AI
+    </strong>
+    &nbsp; | &nbsp; TEAM 3REX
+    &nbsp; | &nbsp; ODISHA ENERGY INNOVATION HACKATHON 2027
+    <br><br>
     Human-supervised maintenance decision support
 </div>
 """, unsafe_allow_html=True)
